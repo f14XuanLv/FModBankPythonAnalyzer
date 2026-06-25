@@ -110,6 +110,148 @@ def iter_bank_files(bank_dir: Path):
         yield bank_path
 
 
+def get_node_type_name(node) -> str:
+    type_obj = node.GetType() if hasattr(node, "GetType") else type(node)
+    return getattr(type_obj, "Name", type(node).__name__)
+
+
+def iter_guid_array(values):
+    if values is None:
+        return
+    for value in values:
+        yield value
+
+
+def get_bus_vca_guids(bus_node):
+    bus_body = getattr(bus_node, "BusBody", None)
+    if bus_body is None:
+        return []
+
+    mixer_strip = getattr(bus_body, "MixerStrip", None)
+    if mixer_strip is None:
+        return []
+
+    return list(iter_guid_array(getattr(mixer_strip, "VCAs", None)))
+
+
+def get_vca_controlled_bus_guids(vca_node):
+    return list(iter_guid_array(getattr(vca_node, "Strips", None)))
+
+
+def export_bus_vca_relationships(readers_by_bank_name: dict[str, object], string_tree, out_path: Path):
+    with out_path.open("w", newline="", encoding="utf-8-sig") as fp:
+        writer = csv.writer(fp, delimiter="\t")
+        writer.writerow([
+            "Bank",
+            "BusGuid",
+            "BusPath",
+            "BusNodeType",
+            "VcaGuid",
+            "VcaPath",
+            "RelationshipSource",
+        ])
+
+        for bank_name, reader in readers_by_bank_name.items():
+            bus_to_vcas = {}
+
+            for pair in reader.BusNodes:
+                bus_guid = pair.Key
+                bus_node = pair.Value
+                bus_to_vcas.setdefault(str(bus_guid), [bus_guid, bus_node, []])[2].extend(get_bus_vca_guids(bus_node))
+
+            for pair in reader.VCANodes:
+                vca_guid = pair.Key
+                vca_node = pair.Value
+                for bus_guid in get_vca_controlled_bus_guids(vca_node):
+                    bus_key = str(bus_guid)
+                    if bus_key not in bus_to_vcas:
+                        bus_to_vcas[bus_key] = [bus_guid, None, []]
+                    if str(vca_guid) not in {str(existing) for existing in bus_to_vcas[bus_key][2]}:
+                        bus_to_vcas[bus_key][2].append(vca_guid)
+
+            for _, (bus_guid, bus_node, vca_guids) in sorted(bus_to_vcas.items(), key=lambda item: try_get_string(string_tree, item[1][0]) or str(item[1][0])):
+                bus_path = try_get_string(string_tree, bus_guid)
+                bus_node_type = get_node_type_name(bus_node) if bus_node is not None else ""
+                unique_vca_guids = []
+                seen_vcas = set()
+                for vca_guid in vca_guids:
+                    vca_key = str(vca_guid)
+                    if vca_key in seen_vcas:
+                        continue
+                    seen_vcas.add(vca_key)
+                    unique_vca_guids.append(vca_guid)
+
+                if not unique_vca_guids:
+                    writer.writerow([
+                        bank_name,
+                        str(bus_guid),
+                        bus_path,
+                        bus_node_type,
+                        "",
+                        "",
+                        "BusMixerStrip.VCAs",
+                    ])
+                    continue
+
+                for vca_guid in unique_vca_guids:
+                    writer.writerow([
+                        bank_name,
+                        str(bus_guid),
+                        bus_path,
+                        bus_node_type,
+                        str(vca_guid),
+                        try_get_string(string_tree, vca_guid),
+                        "BusMixerStrip.VCAs / VCANode.Strips",
+                    ])
+
+
+def get_snapshot_creation_type(snapshot_node) -> str:
+    return "New Group" if len(snapshot_node.Snapshots) > 0 else "New Snapshot"
+
+
+def get_snapshot_mix_type(snapshot_node) -> str:
+    if get_snapshot_creation_type(snapshot_node) != "New Snapshot":
+        return ""
+    return "New Blending Snapshot" if snapshot_node.BlendingSnapshot else "New Overriding Snapshot"
+
+
+def export_snapshot_types(readers_by_bank_name: dict[str, object], string_tree, out_path: Path):
+    with out_path.open("w", newline="", encoding="utf-8-sig") as fp:
+        writer = csv.writer(fp, delimiter="\t")
+        writer.writerow([
+            "Bank",
+            "SnapshotGuid",
+            "SnapshotPath",
+            "CreationType",
+            "SnapshotMixType",
+            "BlendingSnapshot",
+            "Priority",
+            "GroupResolutionMethod",
+            "Intensity",
+            "ChildSnapshotCount",
+            "ChildSnapshotGuids",
+        ])
+
+        for bank_name, reader in readers_by_bank_name.items():
+            for pair in reader.SnapshotNodes:
+                guid = pair.Key
+                snapshot_node = pair.Value
+                child_guids = [str(snapshot.SnapshotGuid) for snapshot in snapshot_node.Snapshots]
+                writer.writerow([
+                    bank_name,
+                    str(guid),
+                    try_get_string(string_tree, guid),
+                    get_snapshot_creation_type(snapshot_node),
+                    get_snapshot_mix_type(snapshot_node),
+                    snapshot_node.BlendingSnapshot,
+                    snapshot_node.Priority,
+                    str(snapshot_node.GroupResolutionMethod),
+                    snapshot_node.Intensity,
+                    len(snapshot_node.Snapshots),
+                    ";".join(child_guids),
+                ])
+
+
 def export_events(readers_by_bank_name: dict[str, object], string_tree, out_path: Path):
     with out_path.open("w", newline="", encoding="utf-8-sig") as fp:
         writer = csv.writer(fp, delimiter="\t")
@@ -182,9 +324,13 @@ def main() -> int:
         readers_by_bank_name[bank_path.name] = load_bank(load_sound_bank, file_info_type, bank_path)
 
     export_events(readers_by_bank_name, string_tree, out_dir / "events.tsv")
+    export_bus_vca_relationships(readers_by_bank_name, string_tree, out_dir / "bus_vca_relationships.tsv")
+    export_snapshot_types(readers_by_bank_name, string_tree, out_dir / "snapshot_types.tsv")
 
     print(f"Wrote {out_dir / 'master_strings.tsv'}")
     print(f"Wrote {out_dir / 'events.tsv'}")
+    print(f"Wrote {out_dir / 'bus_vca_relationships.tsv'}")
+    print(f"Wrote {out_dir / 'snapshot_types.tsv'}")
     return 0
 
 
