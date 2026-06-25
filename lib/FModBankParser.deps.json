@@ -1,0 +1,105 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "FModBankParser/1.2.0": {
+        "dependencies": {
+          "Fmod5Sharp": "3.0.1",
+          "SubstreamSharp": "1.0.3"
+        },
+        "runtime": {
+          "FModBankParser.dll": {}
+        }
+      },
+      "IndexRange/1.0.2": {
+        "runtime": {
+          "lib/netstandard2.1/IndexRange.dll": {
+            "assemblyVersion": "1.0.2.0",
+            "fileVersion": "1.0.2.0"
+          }
+        }
+      },
+      "NAudio.Core/2.1.0": {
+        "runtime": {
+          "lib/netstandard2.0/NAudio.Core.dll": {
+            "assemblyVersion": "2.1.0.0",
+            "fileVersion": "2.1.0.0"
+          }
+        }
+      },
+      "OggVorbisEncoder/1.2.0": {
+        "runtime": {
+          "lib/net5.0/OggVorbisEncoder.dll": {
+            "assemblyVersion": "1.2.0.0",
+            "fileVersion": "1.2.0.0"
+          }
+        }
+      },
+      "SubstreamSharp/1.0.3": {
+        "runtime": {
+          "lib/net6.0/SubstreamSharp.dll": {
+            "assemblyVersion": "1.0.3.0",
+            "fileVersion": "1.0.3.0"
+          }
+        }
+      },
+      "Fmod5Sharp/3.0.1": {
+        "dependencies": {
+          "IndexRange": "1.0.2",
+          "NAudio.Core": "2.1.0",
+          "OggVorbisEncoder": "1.2.0"
+        },
+        "runtime": {
+          "Fmod5Sharp.dll": {
+            "assemblyVersion": "3.0.1.0",
+            "fileVersion": "3.0.1.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "FModBankParser/1.2.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "IndexRange/1.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-BxTYJba0X+rMh7kyA2fYpOrFR3+bIVnBT/VzRinlAe7UZmHGcZk2SoWEIXzqnSFdkfCoi4K0QoHoE/nc71lmDg==",
+      "path": "indexrange/1.0.2",
+      "hashPath": "indexrange.1.0.2.nupkg.sha512"
+    },
+    "NAudio.Core/2.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-0iowfmolibU4KxjaC/s7lox/BeDg76UVvXtCuCzRiNpylVndqsxXxp+bVWFrpv0KzQDIKLxZrnDmYENlAI0u9g==",
+      "path": "naudio.core/2.1.0",
+      "hashPath": "naudio.core.2.1.0.nupkg.sha512"
+    },
+    "OggVorbisEncoder/1.2.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-qCCdA/8uXQ6zzMMrhJRHKH1xKw89fg1avwsaYIniSoNzTLQSCO8MPgEDQ1Gcg8PxsSXcjYnxqePA6ke9qSBArA==",
+      "path": "oggvorbisencoder/1.2.0",
+      "hashPath": "oggvorbisencoder.1.2.0.nupkg.sha512"
+    },
+    "SubstreamSharp/1.0.3": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-XV/cpJkajpqg2qMYAZzXFcklLy4KvFEiWQFE+amUAzLzQqk/nyAdQp0gXX2rGz5F/ALkvd8bgKBiDW+QuKOXDQ==",
+      "path": "substreamsharp/1.0.3",
+      "hashPath": "substreamsharp.1.0.3.nupkg.sha512"
+    },
+    "Fmod5Sharp/3.0.1": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

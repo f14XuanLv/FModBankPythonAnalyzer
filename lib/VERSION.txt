@@ -1,0 +1,45 @@
+﻿FModBankParser Python DLL Tool Version
+
+GeneratedAt: 2026-06-26 01:03:42 +08:00
+RootCommit: 84a861a8862694d9c8d3741f0b3182cfdc2c03d8
+Fmod5SharpSubmoduleCommit: b69f9afd44f36d8d290b529768b5ff061a8497fe
+
+BuildCommand:
+  dotnet publish FModBankParser/FModBankParser.csproj -c Release -o FModBankPythonAnalyzer/lib --no-self-contained
+
+FileOrigins:
+  FModBankParser.dll
+    SourceProject: FModBankParser/FModBankParser.csproj
+    BuildOutput: FModBankParser/bin/Release/net10.0/FModBankParser.dll
+    Destination: FModBankPythonAnalyzer/lib/FModBankParser.dll
+  FModBankParser.deps.json
+    SourceProject: FModBankParser/FModBankParser.csproj
+    BuildOutput: FModBankParser/bin/Release/net10.0/FModBankParser.deps.json
+    Destination: FModBankPythonAnalyzer/lib/FModBankParser.deps.json
+  Fmod5Sharp.dll
+    SourceProject: Fmod5Sharp/Fmod5Sharp/Fmod5Sharp.csproj
+    BuildOutput: Fmod5Sharp/Fmod5Sharp/bin/Release/net10.0/Fmod5Sharp.dll
+    Destination: FModBankPythonAnalyzer/lib/Fmod5Sharp.dll
+  SubstreamSharp.dll
+    SourcePackage: SubstreamSharp 1.0.3
+    Transport: copied by dotnet publish from NuGet/package restore output into FModBankPythonAnalyzer/lib
+    Destination: FModBankPythonAnalyzer/lib/SubstreamSharp.dll
+  IndexRange.dll
+    SourcePackage: transitive dependency of Fmod5Sharp
+    Transport: copied by dotnet publish from NuGet/package restore output into FModBankPythonAnalyzer/lib
+    Destination: FModBankPythonAnalyzer/lib/IndexRange.dll
+  NAudio.Core.dll
+    SourcePackage: transitive dependency of Fmod5Sharp
+    Transport: copied by dotnet publish from NuGet/package restore output into FModBankPythonAnalyzer/lib
+    Destination: FModBankPythonAnalyzer/lib/NAudio.Core.dll
+  OggVorbisEncoder.dll
+    SourcePackage: transitive dependency of Fmod5Sharp/FModBankParser audio stack
+    Transport: copied by dotnet publish from NuGet/package restore output into FModBankPythonAnalyzer/lib
+    Destination: FModBankPythonAnalyzer/lib/OggVorbisEncoder.dll
+  FModBankParser.runtimeconfig.json
+    Source: manually created for pythonnet coreclr runtime selection
+    Destination: FModBankPythonAnalyzer/lib/FModBankParser.runtimeconfig.json
+
+Notes:
+  This folder is intended to be used by FModBankPythonAnalyzer/analyze_bank.py via pythonnet.
+  FModBankParser.Demo is not required and is not used.
