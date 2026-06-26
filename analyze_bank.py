@@ -220,8 +220,9 @@ def export_snapshot_types(readers_by_bank_name: dict[str, object], string_tree, 
         writer = csv.writer(fp, delimiter="\t")
         writer.writerow([
             "Bank",
-            "SnapshotGuid",
+            "SnapshotEventGuid",
             "SnapshotPath",
+            "SnapshotNodeGuid",
             "CreationType",
             "SnapshotMixType",
             "BlendingSnapshot",
@@ -233,14 +234,66 @@ def export_snapshot_types(readers_by_bank_name: dict[str, object], string_tree, 
         ])
 
         for bank_name, reader in readers_by_bank_name.items():
+            written_snapshot_node_guids = set()
+
+            # Named snapshots use EventNode.BaseGuid for the string-table path, while
+            # EventNode.SnapshotGuid points to the internal SnapshotNode carrying type data.
+            for pair in reader.EventNodes:
+                event_guid = pair.Key
+                event_node = pair.Value
+                path = try_get_string(string_tree, event_guid)
+                if not path.startswith("snapshot:/"):
+                    continue
+
+                snapshot_node_guid = event_node.SnapshotGuid
+                if not reader.SnapshotNodes.ContainsKey(snapshot_node_guid):
+                    writer.writerow([
+                        bank_name,
+                        str(event_guid),
+                        path,
+                        str(snapshot_node_guid),
+                        "",
+                        "",
+                        "",
+                        "",
+                        "",
+                        "",
+                        "",
+                        "",
+                    ])
+                    continue
+
+                snapshot_node = reader.SnapshotNodes[snapshot_node_guid]
+                written_snapshot_node_guids.add(str(snapshot_node_guid))
+                child_guids = [str(snapshot.SnapshotGuid) for snapshot in snapshot_node.Snapshots]
+                writer.writerow([
+                    bank_name,
+                    str(event_guid),
+                    path,
+                    str(snapshot_node_guid),
+                    get_snapshot_creation_type(snapshot_node),
+                    get_snapshot_mix_type(snapshot_node),
+                    snapshot_node.BlendingSnapshot,
+                    snapshot_node.Priority,
+                    str(snapshot_node.GroupResolutionMethod),
+                    snapshot_node.Intensity,
+                    len(snapshot_node.Snapshots),
+                    ";".join(child_guids),
+                ])
+
+            # Also keep unnamed snapshot groups/nodes, if any exist in the bank.
             for pair in reader.SnapshotNodes:
-                guid = pair.Key
+                snapshot_node_guid = pair.Key
+                if str(snapshot_node_guid) in written_snapshot_node_guids:
+                    continue
+
                 snapshot_node = pair.Value
                 child_guids = [str(snapshot.SnapshotGuid) for snapshot in snapshot_node.Snapshots]
                 writer.writerow([
                     bank_name,
-                    str(guid),
-                    try_get_string(string_tree, guid),
+                    "",
+                    try_get_string(string_tree, snapshot_node_guid),
+                    str(snapshot_node_guid),
                     get_snapshot_creation_type(snapshot_node),
                     get_snapshot_mix_type(snapshot_node),
                     snapshot_node.BlendingSnapshot,
