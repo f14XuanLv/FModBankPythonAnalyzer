@@ -1,4 +1,2 @@
-events.tsv
-master_strings.tsv
-snapshot_types.tsv
-bus_vca_relationships.tsv
+*.tsv
+__pycache__
